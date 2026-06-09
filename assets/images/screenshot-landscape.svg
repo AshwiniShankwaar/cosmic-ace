@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="Landscape gameplay placeholder">
+  <rect width="1280" height="720" fill="#050510"/>
+  <g fill="#dff7ff" opacity=".75"><circle cx="110" cy="90" r="2"/><circle cx="350" cy="160" r="2"/><circle cx="1080" cy="120" r="3"/><circle cx="1180" cy="520" r="2"/><circle cx="640" cy="80" r="2"/></g>
+  <text x="640" y="90" text-anchor="middle" fill="#fff" font-family="Segoe UI,Arial" font-size="56" font-weight="700">COSMIC ACE</text>
+  <text x="640" y="145" text-anchor="middle" fill="#ffa040" font-family="Segoe UI,Arial" font-size="30" font-weight="700">ALIEN ASSAULT</text>
+  <path d="M640 500 690 640 640 612 590 640Z" fill="#1b5f94" stroke="#8fe8ff" stroke-width="6"/>
+  <path d="M640 212c80 22 118 74 118 132 0 92-70 142-118 142s-118-50-118-142c0-58 38-110 118-132Z" fill="#7a2525" stroke="#ff6548" stroke-width="8"/>
+  <g fill="#ff5950"><circle cx="500" cy="320" r="12"/><circle cx="780" cy="330" r="12"/><circle cx="640" cy="380" r="14"/></g>
+  <text x="640" y="690" text-anchor="middle" fill="#8faac6" font-family="Segoe UI,Arial" font-size="24">Placeholder 1280x720 gameplay screenshot</text>
+</svg>

@@ -1,0 +1,10 @@
+{
+  "name": "cosmic-ace-alien-assault",
+  "version": "1.0.0",
+  "private": true,
+  "description": "YouTube Playables-ready HTML5 Canvas shooter package.",
+  "scripts": {
+    "test": "node tests/smoke.test.js",
+    "build": "node tools/build.js"
+  }
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="Promotional thumbnail placeholder">
+  <rect width="1280" height="720" fill="#050510"/>
+  <radialGradient id="g" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#174a78"/><stop offset="1" stop-color="#050510"/></radialGradient>
+  <rect width="1280" height="720" fill="url(#g)" opacity=".85"/>
+  <text x="80" y="150" fill="#fff" font-family="Segoe UI,Arial" font-size="76" font-weight="800">COSMIC ACE</text>
+  <text x="84" y="214" fill="#ffa040" font-family="Segoe UI,Arial" font-size="42" font-weight="800">ALIEN ASSAULT</text>
+  <text x="86" y="276" fill="#c7d4e8" font-family="Segoe UI,Arial" font-size="28">Evolve. Survive. Defeat the hive.</text>
+  <path d="M920 132 1010 456 920 650 830 456Z" fill="#1b5f94" stroke="#8fe8ff" stroke-width="10"/>
+  <path d="M830 456 660 600 860 530Z" fill="#e87020" stroke="#ffbd6b" stroke-width="8"/>
+  <path d="M1010 456 1180 600 980 530Z" fill="#e87020" stroke="#ffbd6b" stroke-width="8"/>
+</svg>
