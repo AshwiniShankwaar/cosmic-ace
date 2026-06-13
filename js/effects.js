@@ -12,11 +12,32 @@ const ctx=canvas.getContext('2d',{alpha:false});
 let W=0,H=0,CX=0,CY=0,SCALE=1;
 function resize(){
   const dpr=Math.min(window.devicePixelRatio||1,2);
-  W=canvas.width=Math.floor(window.innerWidth*dpr);
-  H=canvas.height=Math.floor(window.innerHeight*dpr);
+  const viewport=window.visualViewport;
+  const cssW=Math.max(1,Math.floor(viewport?viewport.width:window.innerWidth));
+  const cssH=Math.max(1,Math.floor(viewport?viewport.height:window.innerHeight));
+  canvas.style.width=cssW+'px';
+  canvas.style.height=cssH+'px';
+  canvas.style.left=Math.floor(viewport?viewport.offsetLeft:0)+'px';
+  canvas.style.top=Math.floor(viewport?viewport.offsetTop:0)+'px';
+  W=canvas.width=Math.floor(cssW*dpr);
+  H=canvas.height=Math.floor(cssH*dpr);
   CX=W/2;CY=H/2;SCALE=Math.min(W/400,H/700);
 }
-window.addEventListener('resize',resize);resize();
+window.addEventListener('resize',resize);
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',resize);
+  window.visualViewport.addEventListener('scroll',resize);
+}
+resize();
+
+function canvasPoint(clientX,clientY){
+  const rect=canvas.getBoundingClientRect();
+  return{x:(clientX-rect.left)*(W/rect.width),y:(clientY-rect.top)*(H/rect.height)};
+}
+function playerSafeY(size){
+  const ship=size*SCALE;
+  return H-Math.max(ship*1.45,58*SCALE);
+}
 
 // --- UTIL ---
 function rnd(a,b){return a+Math.random()*(b-a)}
@@ -80,17 +101,17 @@ const input={
   touching:false,touchX:0,touchY:0,mouseDown:false,mouseX:0,mouseY:0,keys:{},tapCB:null,
   init(){
     canvas.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];
-      audio.unlock();this.touching=true;this.touchX=t.clientX*(W/window.innerWidth);this.touchY=t.clientY*(H/window.innerHeight);
+      audio.unlock();this.touching=true;const p=canvasPoint(t.clientX,t.clientY);this.touchX=p.x;this.touchY=p.y;
       if(ui.handleTap(this.touchX,this.touchY))return;
       if(this.tapCB)this.tapCB(this.touchX,this.touchY);
     },{passive:false});
     canvas.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0];
-      this.touchX=t.clientX*(W/window.innerWidth);this.touchY=t.clientY*(H/window.innerHeight);},{passive:false});
+      const p=canvasPoint(t.clientX,t.clientY);this.touchX=p.x;this.touchY=p.y;},{passive:false});
     canvas.addEventListener('touchend',e=>{e.preventDefault();this.touching=false;},{passive:false});
-    canvas.addEventListener('mousedown',e=>{audio.unlock();this.mouseDown=true;this.mouseX=e.clientX*(W/window.innerWidth);this.mouseY=e.clientY*(H/window.innerHeight);
+    canvas.addEventListener('mousedown',e=>{audio.unlock();this.mouseDown=true;const p=canvasPoint(e.clientX,e.clientY);this.mouseX=p.x;this.mouseY=p.y;
       if(ui.handleTap(this.mouseX,this.mouseY))return;
       if(this.tapCB)this.tapCB(this.mouseX,this.mouseY);});
-    canvas.addEventListener('mousemove',e=>{this.mouseX=e.clientX*(W/window.innerWidth);this.mouseY=e.clientY*(H/window.innerHeight);});
+    canvas.addEventListener('mousemove',e=>{const p=canvasPoint(e.clientX,e.clientY);this.mouseX=p.x;this.mouseY=p.y;});
     canvas.addEventListener('mouseup',()=>{this.mouseDown=false;});
     window.addEventListener('keydown',e=>{this.keys[e.code]=true;audio.unlock();
       if(e.code==='Enter'||e.code==='Space'){if(ui.handleTap(CX,CY))return;}

@@ -8,7 +8,7 @@
 <style>*{margin:0;padding:0;box-sizing:border-box}
 html,body{width:100%;height:100%;overflow:hidden;background:#050510;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body{position:fixed;inset:0;font-family:"Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
-canvas{display:block;width:100vw;height:100vh;position:fixed;inset:0;background:#050510;image-rendering:auto}
+canvas{display:block;width:100dvw;height:100dvh;position:fixed;left:0;top:0;background:#050510;image-rendering:auto}
 @media (prefers-reduced-motion:reduce){canvas{scroll-behavior:auto}}
 </style>
 </head>
@@ -28,11 +28,32 @@ const ctx=canvas.getContext('2d',{alpha:false});
 let W=0,H=0,CX=0,CY=0,SCALE=1;
 function resize(){
   const dpr=Math.min(window.devicePixelRatio||1,2);
-  W=canvas.width=Math.floor(window.innerWidth*dpr);
-  H=canvas.height=Math.floor(window.innerHeight*dpr);
+  const viewport=window.visualViewport;
+  const cssW=Math.max(1,Math.floor(viewport?viewport.width:window.innerWidth));
+  const cssH=Math.max(1,Math.floor(viewport?viewport.height:window.innerHeight));
+  canvas.style.width=cssW+'px';
+  canvas.style.height=cssH+'px';
+  canvas.style.left=Math.floor(viewport?viewport.offsetLeft:0)+'px';
+  canvas.style.top=Math.floor(viewport?viewport.offsetTop:0)+'px';
+  W=canvas.width=Math.floor(cssW*dpr);
+  H=canvas.height=Math.floor(cssH*dpr);
   CX=W/2;CY=H/2;SCALE=Math.min(W/400,H/700);
 }
-window.addEventListener('resize',resize);resize();
+window.addEventListener('resize',resize);
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',resize);
+  window.visualViewport.addEventListener('scroll',resize);
+}
+resize();
+
+function canvasPoint(clientX,clientY){
+  const rect=canvas.getBoundingClientRect();
+  return{x:(clientX-rect.left)*(W/rect.width),y:(clientY-rect.top)*(H/rect.height)};
+}
+function playerSafeY(size){
+  const ship=size*SCALE;
+  return H-Math.max(ship*1.45,58*SCALE);
+}
 
 // --- UTIL ---
 function rnd(a,b){return a+Math.random()*(b-a)}
@@ -96,17 +117,17 @@ const input={
   touching:false,touchX:0,touchY:0,mouseDown:false,mouseX:0,mouseY:0,keys:{},tapCB:null,
   init(){
     canvas.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];
-      audio.unlock();this.touching=true;this.touchX=t.clientX*(W/window.innerWidth);this.touchY=t.clientY*(H/window.innerHeight);
+      audio.unlock();this.touching=true;const p=canvasPoint(t.clientX,t.clientY);this.touchX=p.x;this.touchY=p.y;
       if(ui.handleTap(this.touchX,this.touchY))return;
       if(this.tapCB)this.tapCB(this.touchX,this.touchY);
     },{passive:false});
     canvas.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0];
-      this.touchX=t.clientX*(W/window.innerWidth);this.touchY=t.clientY*(H/window.innerHeight);},{passive:false});
+      const p=canvasPoint(t.clientX,t.clientY);this.touchX=p.x;this.touchY=p.y;},{passive:false});
     canvas.addEventListener('touchend',e=>{e.preventDefault();this.touching=false;},{passive:false});
-    canvas.addEventListener('mousedown',e=>{audio.unlock();this.mouseDown=true;this.mouseX=e.clientX*(W/window.innerWidth);this.mouseY=e.clientY*(H/window.innerHeight);
+    canvas.addEventListener('mousedown',e=>{audio.unlock();this.mouseDown=true;const p=canvasPoint(e.clientX,e.clientY);this.mouseX=p.x;this.mouseY=p.y;
       if(ui.handleTap(this.mouseX,this.mouseY))return;
       if(this.tapCB)this.tapCB(this.mouseX,this.mouseY);});
-    canvas.addEventListener('mousemove',e=>{this.mouseX=e.clientX*(W/window.innerWidth);this.mouseY=e.clientY*(H/window.innerHeight);});
+    canvas.addEventListener('mousemove',e=>{const p=canvasPoint(e.clientX,e.clientY);this.mouseX=p.x;this.mouseY=p.y;});
     canvas.addEventListener('mouseup',()=>{this.mouseDown=false;});
     window.addEventListener('keydown',e=>{this.keys[e.code]=true;audio.unlock();
       if(e.code==='Enter'||e.code==='Space'){if(ui.handleTap(CX,CY))return;}
@@ -619,7 +640,7 @@ const player={
   rapidTimer:0,doubleDmgTimer:0,magnetTimer:0,freezeTimer:0,invincibleTimer:0,
   alive:true,size:34,
   init(){
-    this.x=CX;this.y=H-this.size*SCALE*1.1;this.targetX=this.x;
+    this.x=CX;this.y=playerSafeY(this.size);this.targetX=this.x;
     this.hp=100;this.maxHp=100;this.shield=0;this.maxShield=50;this.shieldHits=0;
     this.weaponLevel=1;this.fireRate=5;this.fireTimer=0;
     this.dmgMult=1;this.speed=500;this.combo=0;this.comboTimer=0;this.maxCombo=0;this.killStreak=0;this.totalKills=0;this.lastRewardAt=0;
@@ -635,7 +656,7 @@ const player={
     if(input.keys['KeyD']||input.keys['ArrowRight'])tx=this.x+this.speed*SCALE*dt;
     this.targetX=tx;this.x=lerp(this.x,this.targetX,0.18);
     const m=this.size*SCALE*0.75;this.x=clamp(this.x,m,W-m);
-    this.y=H-this.size*SCALE*1.1;
+    this.y=playerSafeY(this.size);
     if(this.flash>0)this.flash-=dt*5;
     if(this.invTimer>0)this.invTimer-=dt;
     if(this.comboTimer>0){this.comboTimer-=dt;if(this.comboTimer<=0){this.combo=0;this.killStreak=0;}}
@@ -1212,6 +1233,90 @@ function render(){
   ui.draw();
 }
 
+'use strict';
+
+const playables = {
+  readySent: false,
+  autoPaused: false,
+  wasMutedByHost: false,
+
+  init() {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') this.pause('visibilitychange');
+      else this.resume('visibilitychange');
+    });
+    window.addEventListener('blur', () => this.pause('blur'));
+    window.addEventListener('pagehide', () => this.pause('pagehide'));
+    window.addEventListener('focus', () => this.resume('focus'));
+    window.addEventListener('pageshow', () => this.resume('pageshow'));
+    window.addEventListener('message', (event) => this.handleHostMessage(event));
+  },
+
+  post(type, data = {}) {
+    try {
+      window.parent.postMessage({
+        source: 'cosmic-ace-alien-assault',
+        type,
+        version: typeof GAME_VERSION === 'string' ? GAME_VERSION : '1.0.0-playables',
+        ...data
+      }, '*');
+    } catch (_) {}
+  },
+
+  ready() {
+    if (this.readySent) return;
+    this.readySent = true;
+    this.post('playable:ready');
+  },
+
+  gameStart() {
+    this.post('playable:game-start');
+  },
+
+  gameOver(score, stats = {}) {
+    this.post('playable:game-over', { score: Math.floor(score || 0), stats });
+  },
+
+  pause(reason = 'host') {
+    if (typeof game === 'undefined' || game.state !== 'playing') return;
+    this.autoPaused = true;
+    game.state = 'paused';
+    game.paused = true;
+    if (typeof audio !== 'undefined' && audio.ctx && audio.ctx.state === 'running') audio.ctx.suspend();
+    this.post('playable:pause', { reason });
+  },
+
+  resume(reason = 'host') {
+    if (typeof game === 'undefined' || !this.autoPaused || game.state !== 'paused') return;
+    this.autoPaused = false;
+    game.state = 'playing';
+    game.paused = false;
+    if (typeof audio !== 'undefined' && audio.ctx && audio.ctx.state === 'suspended') audio.ctx.resume();
+    this.post('playable:resume', { reason });
+  },
+
+  setMuted(muted) {
+    if (typeof audio === 'undefined') return;
+    this.wasMutedByHost = muted;
+    audio.muted = !!muted;
+    if (typeof game !== 'undefined') game.saveSettings();
+    this.post('playable:audio', { muted: audio.muted });
+  },
+
+  handleHostMessage(event) {
+    const payload = event && event.data;
+    const type = typeof payload === 'string' ? payload : payload && (payload.type || payload.event || payload.command);
+    if (!type) return;
+    const normalized = String(type).toLowerCase().replace(/^playable:/, '').replace(/^youtube:/, '');
+    if (normalized === 'pause' || normalized === 'game-pause' || normalized === 'visibility-pause') this.pause('host-message');
+    if (normalized === 'resume' || normalized === 'game-resume' || normalized === 'continue') this.resume('host-message');
+    if (normalized === 'mute' || normalized === 'audio-mute') this.setMuted(true);
+    if (normalized === 'unmute' || normalized === 'audio-unmute') this.setMuted(false);
+  }
+};
+
+playables.init();
+
 // ================================================================
 // GAME
 // ================================================================
@@ -1229,14 +1334,14 @@ const game={
   stats:storage.read(storage.statsKey,{highScore:0,bestCombo:0,totalEnemiesDestroyed:0,bossesDefeated:0}),
   settings:storage.read(storage.settingsKey,{soundMuted:false,musicMuted:false,vibration:true}),
   get comboMult(){if(player.combo>=50)return 2;if(player.combo>=20)return 1.5;if(player.combo>=10)return 1.25;if(player.combo>=5)return 1.1;return 1;},
-  startGame(){if(this.state!=='title')return;audio.unlock();audio.uiClick();this.state='playing';this.score=0;this.level=1;this.paused=false;this.bossDefeated=false;
+  startGame(){if(this.state!=='title')return;audio.unlock();audio.uiClick();playables.gameStart();this.state='playing';this.score=0;this.level=1;this.paused=false;this.bossDefeated=false;
     this.asteroidTimer=3;this.time=0;this.goTimer=0;this.rewardFlash=0;
     this.runBossesDefeated=0;this.waveReached=1;
     player.init();pBullets.clear();eBullets.clear();enemies.clear();asteroids.clear();powerups.clear();dmgNums.clear();particles.clear();
     boss.alive=false;boss.active=false;waves.initLevel(1);waves.nextWave();bg.init();},
   restartGame(){if(this.state!=='gameover'||this.goTimer>0)return;this.state='title';this.startGame();},
   nextLevel(){this.level++;eBullets.clear();waves.initLevel(this.level);waves.nextWave();input.tapCB=null;this.state='playing';},
-  togglePause(){if(this.state==='playing'){audio.uiClick();this.state='paused';this.paused=true;}else if(this.state==='paused'){audio.uiClick();this.state='playing';this.paused=false;}},
+  togglePause(){if(this.state==='playing'){audio.uiClick();this.state='paused';this.paused=true;playables.post('playable:pause',{reason:'user'});}else if(this.state==='paused'){audio.uiClick();this.state='playing';this.paused=false;playables.post('playable:resume',{reason:'user'});}},
   saveSettings(){this.settings.soundMuted=audio.muted;this.settings.musicMuted=audio.musicMuted;storage.write(storage.settingsKey,this.settings);},
   toggleSound(){audio.toggleSound();this.saveSettings();},
   toggleMusic(){audio.toggleMusic();this.saveSettings();},
@@ -1250,6 +1355,7 @@ const game={
     this.stats.totalEnemiesDestroyed+=player.totalKills;
     this.stats.bossesDefeated+=this.runBossesDefeated;
     storage.write(storage.statsKey,this.stats);
+    playables.gameOver(this.score,{combo:player.maxCombo,enemiesDestroyed:player.totalKills,waveReached:waves.current,bossesDefeated:this.runBossesDefeated});
   },
   update(dt){
     if(this.state!=='playing'||this.paused)return;this.time+=dt;
@@ -1280,7 +1386,7 @@ const game={
 // ================================================================
 let lastTime=0,accumulator=0;
 function loop(ts){requestAnimationFrame(loop);if(!lastTime)lastTime=ts;let dt=(ts-lastTime)/1000;lastTime=ts;if(dt>0.1)dt=0.1;
-  if(game.state==='loading'){game.loadingTimer+=dt;game.loadingProgress=clamp(game.loadingTimer/0.9,0,1);if(game.loadingProgress>=1)game.state='title';}
+  if(game.state==='loading'){game.loadingTimer+=dt;game.loadingProgress=clamp(game.loadingTimer/0.9,0,1);if(game.loadingProgress>=1){game.state='title';playables.ready();}}
   bg.update(dt);if(game.state==='gameover'&&game.goTimer>0)game.goTimer-=dt;
   if(game.state==='playing'&&!game.paused){accumulator+=dt;while(accumulator>=FIXED_DT){game.update(FIXED_DT);accumulator-=FIXED_DT;}}
   render();}

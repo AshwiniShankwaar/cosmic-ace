@@ -11,7 +11,7 @@ const player={
   rapidTimer:0,doubleDmgTimer:0,magnetTimer:0,freezeTimer:0,invincibleTimer:0,
   alive:true,size:34,
   init(){
-    this.x=CX;this.y=H-this.size*SCALE*1.1;this.targetX=this.x;
+    this.x=CX;this.y=playerSafeY(this.size);this.targetX=this.x;
     this.hp=100;this.maxHp=100;this.shield=0;this.maxShield=50;this.shieldHits=0;
     this.weaponLevel=1;this.fireRate=5;this.fireTimer=0;
     this.dmgMult=1;this.speed=500;this.combo=0;this.comboTimer=0;this.maxCombo=0;this.killStreak=0;this.totalKills=0;this.lastRewardAt=0;
@@ -27,7 +27,7 @@ const player={
     if(input.keys['KeyD']||input.keys['ArrowRight'])tx=this.x+this.speed*SCALE*dt;
     this.targetX=tx;this.x=lerp(this.x,this.targetX,0.18);
     const m=this.size*SCALE*0.75;this.x=clamp(this.x,m,W-m);
-    this.y=H-this.size*SCALE*1.1;
+    this.y=playerSafeY(this.size);
     if(this.flash>0)this.flash-=dt*5;
     if(this.invTimer>0)this.invTimer-=dt;
     if(this.comboTimer>0){this.comboTimer-=dt;if(this.comboTimer<=0){this.combo=0;this.killStreak=0;}}

@@ -15,14 +15,14 @@ const game={
   stats:storage.read(storage.statsKey,{highScore:0,bestCombo:0,totalEnemiesDestroyed:0,bossesDefeated:0}),
   settings:storage.read(storage.settingsKey,{soundMuted:false,musicMuted:false,vibration:true}),
   get comboMult(){if(player.combo>=50)return 2;if(player.combo>=20)return 1.5;if(player.combo>=10)return 1.25;if(player.combo>=5)return 1.1;return 1;},
-  startGame(){if(this.state!=='title')return;audio.unlock();audio.uiClick();this.state='playing';this.score=0;this.level=1;this.paused=false;this.bossDefeated=false;
+  startGame(){if(this.state!=='title')return;audio.unlock();audio.uiClick();playables.gameStart();this.state='playing';this.score=0;this.level=1;this.paused=false;this.bossDefeated=false;
     this.asteroidTimer=3;this.time=0;this.goTimer=0;this.rewardFlash=0;
     this.runBossesDefeated=0;this.waveReached=1;
     player.init();pBullets.clear();eBullets.clear();enemies.clear();asteroids.clear();powerups.clear();dmgNums.clear();particles.clear();
     boss.alive=false;boss.active=false;waves.initLevel(1);waves.nextWave();bg.init();},
   restartGame(){if(this.state!=='gameover'||this.goTimer>0)return;this.state='title';this.startGame();},
   nextLevel(){this.level++;eBullets.clear();waves.initLevel(this.level);waves.nextWave();input.tapCB=null;this.state='playing';},
-  togglePause(){if(this.state==='playing'){audio.uiClick();this.state='paused';this.paused=true;}else if(this.state==='paused'){audio.uiClick();this.state='playing';this.paused=false;}},
+  togglePause(){if(this.state==='playing'){audio.uiClick();this.state='paused';this.paused=true;playables.post('playable:pause',{reason:'user'});}else if(this.state==='paused'){audio.uiClick();this.state='playing';this.paused=false;playables.post('playable:resume',{reason:'user'});}},
   saveSettings(){this.settings.soundMuted=audio.muted;this.settings.musicMuted=audio.musicMuted;storage.write(storage.settingsKey,this.settings);},
   toggleSound(){audio.toggleSound();this.saveSettings();},
   toggleMusic(){audio.toggleMusic();this.saveSettings();},
@@ -36,6 +36,7 @@ const game={
     this.stats.totalEnemiesDestroyed+=player.totalKills;
     this.stats.bossesDefeated+=this.runBossesDefeated;
     storage.write(storage.statsKey,this.stats);
+    playables.gameOver(this.score,{combo:player.maxCombo,enemiesDestroyed:player.totalKills,waveReached:waves.current,bossesDefeated:this.runBossesDefeated});
   },
   update(dt){
     if(this.state!=='playing'||this.paused)return;this.time+=dt;
@@ -66,7 +67,7 @@ const game={
 // ================================================================
 let lastTime=0,accumulator=0;
 function loop(ts){requestAnimationFrame(loop);if(!lastTime)lastTime=ts;let dt=(ts-lastTime)/1000;lastTime=ts;if(dt>0.1)dt=0.1;
-  if(game.state==='loading'){game.loadingTimer+=dt;game.loadingProgress=clamp(game.loadingTimer/0.9,0,1);if(game.loadingProgress>=1)game.state='title';}
+  if(game.state==='loading'){game.loadingTimer+=dt;game.loadingProgress=clamp(game.loadingTimer/0.9,0,1);if(game.loadingProgress>=1){game.state='title';playables.ready();}}
   bg.update(dt);if(game.state==='gameover'&&game.goTimer>0)game.goTimer-=dt;
   if(game.state==='playing'&&!game.paused){accumulator+=dt;while(accumulator>=FIXED_DT){game.update(FIXED_DT);accumulator-=FIXED_DT;}}
   render();}

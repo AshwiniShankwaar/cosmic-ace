@@ -202,3 +202,25 @@ This project is provided as-is for educational and entertainment purposes.
 
 Defend humanity. Upgrade your ship. Conquer the galaxy.
 
+---
+
+## YouTube Playables Logic
+
+The production package includes a lightweight Playables lifecycle bridge in `js/playables.js`.
+
+* Handles host pause/resume/mute/unmute messages.
+* Pauses on `visibilitychange`, `blur`, and `pagehide`.
+* Resumes only when the bridge itself auto-paused the game.
+* Suspends Web Audio while auto-paused and resumes it safely.
+* Sends safe `postMessage` notifications for ready, game start, pause, resume, audio changes, and game over.
+* Keeps gameplay touch-only, offline-capable, and free from popups, ads, login, browser history interception, and external navigation.
+
+### Playables Readiness Checklist
+
+* [x] Dynamic mobile viewport Canvas sizing
+* [x] Safe player bottom positioning on mobile browsers
+* [x] Web Audio initialized after user gesture
+* [x] Safe localStorage persistence
+* [x] Host lifecycle pause/resume handling
+* [x] Host audio mute/unmute handling
+* [x] Production and minified builds in `dist/`

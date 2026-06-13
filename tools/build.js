@@ -11,6 +11,7 @@ const scripts = [
   'js/enemies.js',
   'js/boss.js',
   'js/ui.js',
+  'js/playables.js',
   'js/game.js'
 ];
 
@@ -22,8 +23,10 @@ function minifyJs(source) {
   return source
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/^\s*\/\/.*$/gm, '')
-    .replace(/\n\s+/g, '\n')
-    .replace(/\s{2,}/g, ' ')
+    .split('\n')
+    .map((line) => line.trim())
+    .join('\n')
+    .replace(/[ \t]{2,}/g, ' ')
     .trim();
 }
 
@@ -48,7 +51,7 @@ const html = `<!DOCTYPE html>
 
 const minHtml = html
   .replace(/<script>[\s\S]*<\/script>/, `<script>${minifyJs(js)}</script>`)
-  .replace(/\n+/g, '')
+  .replace(/>\s+</g, '><')
   .replace(/\s{2,}/g, ' ');
 
 fs.writeFileSync(path.join(dist, 'index.html'), html);
